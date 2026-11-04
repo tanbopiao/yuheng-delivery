@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从单层能力到闭环治理：一套持续运行智能体体系的工程实践</title>
+<meta name="description" content="当 Agent 框架百花齐放，真正的分水岭不在单层能力，而在治理与闭环：一套持续运行的智能体体系如何让能力变成持续生产力。">
+<style>
+  :root{
+    --bg:#100d08;
+    --panel:#1a150c;
+    --panel-2:#211a0f;
+    --line:#3a2f1a;
+    --gold:#d8a94f;
+    --gold-soft:#f0d08a;
+    --ink:#e9e2d2;
+    --muted:#a89c82;
+    --teal:#5fb3a1;
+    --red:#c96a5a;
+    --mono:"SF Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    font-size:16px;
+    line-height:1.85;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 22px 90px;}
+  header.top{padding:64px 0 12px;border-bottom:1px solid var(--line);}
+  .kicker{
+    font-size:14px;letter-spacing:.35em;color:var(--gold);
+    text-transform:uppercase;margin-bottom:22px;
+  }
+  h1{
+    font-size:32px;line-height:1.4;font-weight:700;color:var(--gold-soft);
+    margin-bottom:16px;
+  }
+  .sub{font-size:18px;color:var(--muted);margin-bottom:26px;}
+  .meta{font-size:14px;color:var(--muted);}
+  .meta span{color:var(--gold);}
+  section{padding:52px 0 8px;}
+  h2{
+    font-size:23px;color:var(--gold-soft);font-weight:700;
+    margin-bottom:22px;padding-left:14px;border-left:4px solid var(--gold);
+    line-height:1.5;
+  }
+  h3{font-size:18px;color:var(--ink);margin:26px 0 10px;}
+  p{margin-bottom:16px;color:var(--ink);}
+  .lead{font-size:18px;color:var(--gold-soft);}
+  em{color:var(--gold-soft);font-style:normal;}
+  .muted{color:var(--muted);}
+  ul.pts{list-style:none;margin:0 0 18px;}
+  ul.pts li{
+    position:relative;padding-left:26px;margin-bottom:12px;
+  }
+  ul.pts li::before{
+    content:"";position:absolute;left:4px;top:.85em;width:8px;height:8px;
+    background:var(--gold);transform:rotate(45deg);
+  }
+  ol.steps{margin:0 0 18px 26px;}
+  ol.steps li{margin-bottom:12px;padding-left:6px;}
+  /* 对比表 */
+  .cmp{width:100%;border-collapse:collapse;margin:8px 0 26px;font-size:15.5px;}
+  .cmp th,.cmp td{border:1px solid var(--line);padding:12px 14px;text-align:left;vertical-align:top;}
+  .cmp th{background:var(--panel-2);color:var(--gold-soft);font-weight:600;white-space:nowrap;}
+  .cmp td:first-child{color:var(--muted);white-space:nowrap;}
+  .cmp .no{color:var(--red);}
+  .cmp .yes{color:var(--teal);}
+  /* 架构图容器 */
+  .diagram{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:20px 14px 10px;margin:10px 0 8px;
+  }
+  .diagram svg{width:100%;height:auto;display:block;}
+  .caption{font-size:14px;color:var(--muted);text-align:center;margin:6px 0 24px;}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;font-size:14px;color:var(--muted);padding-bottom:14px;}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+  /* 六层卡片 */
+  .layers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 24px;}
+  .layer{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:18px 20px;
+  }
+  .layer h4{font-size:17px;color:var(--gold-soft);margin-bottom:8px;}
+  .layer h4 b{color:var(--gold);font-family:var(--mono);margin-right:8px;font-weight:600;}
+  .layer p{font-size:15px;color:var(--muted);margin:0;}
+  .layer .tag{display:inline-block;font-size:12.5px;padding:1px 9px;border-radius:20px;margin-left:8px;vertical-align:2px;}
+  .tag.exec{background:rgba(216,169,79,.14);color:var(--gold);}
+  .tag.rec{background:rgba(95,179,161,.14);color:var(--teal);}
+  .tag.out{background:rgba(201,106,90,.16);color:var(--red);}
+  .tag.gov{border:1px dashed var(--gold);color:var(--gold);}
+  /* 治理层三块 */
+  .govblock{
+    background:var(--panel);border-left:4px solid var(--teal);border-radius:0 10px 10px 0;
+    padding:18px 22px;margin-bottom:16px;
+  }
+  .govblock h4{color:var(--teal);font-size:17px;margin-bottom:8px;}
+  .govblock p{font-size:15.5px;color:var(--ink);margin:0;}
+  /* 事实带 */
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 24px;}
+  .fact{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:10px;
+    padding:20px 16px;text-align:center;
+  }
+  .fact .num{font-size:26px;color:var(--gold);font-weight:700;font-family:var(--mono);display:block;margin-bottom:6px;}
+  .fact .lab{font-size:14px;color:var(--muted);line-height:1.6;}
+  .note{
+    font-size:14px;color:var(--muted);background:var(--panel);
+    border:1px dashed var(--line);border-radius:8px;padding:12px 18px;margin-bottom:20px;
+  }
+  blockquote{
+    margin:30px 0;padding:22px 26px;background:var(--panel-2);
+    border-left:4px solid var(--gold);border-radius:0 10px 10px 0;
+    font-size:19px;color:var(--gold-soft);line-height:1.7;
+  }
+  footer{border-top:1px solid var(--line);padding-top:28px;margin-top:40px;font-size:14px;color:var(--muted);}
+  footer a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(216,169,79,.4);}
+  @media (max-width:640px){
+    .wrap{padding:0 18px 70px;}
+    header.top{padding:46px 0 10px;}
+    h1{font-size:25px;}
+    .sub{font-size:16.5px;}
+    section{padding:42px 0 6px;}
+    h2{font-size:20px;}
+    .layers{grid-template-columns:1fr;}
+    .facts{grid-template-columns:repeat(2,1fr);}
+    .cmp{font-size:14px;}
+    .cmp th,.cmp td{padding:9px 10px;}
+    blockquote{font-size:17px;padding:18px 20px;}
+  }
+</style>
+</head>
+<body data-visualization-style="knowledge-technology">
+<div class="wrap">
+
+<header class="top">
+  <div class="kicker">工程实践 · 技术随笔</div>
+  <h1>从单层能力到闭环治理：一套持续运行智能体体系的工程实践</h1>
+  <p class="sub">当"会做一件事"的智能体越来越多，真正稀缺的是"一直做、持续做对、每一步可查"的体系。</p>
+  <p class="meta">发布于 <span>2026 年 11 月 4 日</span> · 阅读约 8 分钟</p>
+</header>
+
+<section id="s1">
+  <h2>一、一个行业共识，和一个被跳过的缺口</h2>
+  <p class="lead">过去两年，智能体（Agent）从"会聊天的补全工具"走向"会执行任务的软件系统"，这已经是行业共识。</p>
+  <p>编排框架、任务规划、工具调用、多智能体协作——每一层都有成熟的开源方案，每一层都在快速迭代。做一个"能完成某个任务"的 Demo，成本已经低到任何人都能在一周内搭出来。</p>
+  <p>但工程上的真问题从来不是"能不能做一次"，而是：</p>
+  <ul class="pts">
+    <li>它能不能<strong>独立于任何一次会话</strong>，按节律持续运行？</li>
+    <li>它做的事，有没有一条<strong>可信的记录</strong>，而不是散落在终端日志里？</li>
+    <li>它出了错，是靠人盯、靠人改提示词，还是<strong>体系自己发现、自己纠正</strong>？</li>
+  </ul>
+  <p>这三问对应的不是某一层能力，而是一套<em>治理与闭环</em>。多数实践停在了第一层，缺口正在这里。</p>
+</section>
+
+<section id="s2">
+  <h2>二、单层能力 vs 全链闭环</h2>
+  <p>把两种形态放在同一组维度上比较，差别会看得更清楚：</p>
+  <table class="cmp">
+    <tr><th>维度</th><th>单层能力</th><th>全链闭环</th></tr>
+    <tr><td>运行方式</td><td class="no">一次会话内完成一次任务，会话结束即止</td><td class="yes">常驻进程，按小时级节律自主轮转</td></tr>
+    <tr><td>任务组织</td><td class="no">单点编排，任务间无衔接</td><td class="yes">多线任务并行推进，互相供给上下文</td></tr>
+    <tr><td>记忆</td><td class="no">停留在上下文窗口，关掉即失</td><td class="yes">结构化记忆资产入库，跨天跨周可回溯</td></tr>
+    <tr><td>可信记录</td><td class="no">日志散落本地，事后无法核对</td><td class="yes">每次产出有哈希与账本，任何改动可被察觉</td></tr>
+    <tr><td>进化方式</td><td class="no">靠人工改提示词、改配置</td><td class="yes">闭环自检：发现缺口 → 修补 → 验证 → 入档</td></tr>
+  </table>
+  <p>一句话概括：<em>单层能力回答"怎么做成一件事"，闭环体系回答"凭什么让它一直做、持续做对"。</em>这两种形态之间隔着的，不是更多模型调用，而是一套完整的系统设计。</p>
+</section>
+
+<section id="s3">
+  <h2>三、六层闭环架构</h2>
+  <p>我们在实践中把体系拆成六层：一层治理围栏在外，五层职能在内部循环。整个回路围绕一条<em>可追踪路径</em>运转——每个环节都有编号，每个产出都能沿编号回溯到它的来源。</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 960 500" role="img" aria-label="六层闭环架构图：治理围栏包裹自治内核、记忆网关、真值库、存证、内容产线组成的循环">
+      <!-- 治理围栏（最外层边界） -->
+      <rect x="20" y="20" width="920" height="460" rx="18" fill="none" stroke="#d8a94f" stroke-width="2" stroke-dasharray="10 7" opacity=".75"/>
+      <text x="44" y="56" fill="#d8a94f" font-size="17" letter-spacing="2">治理围栏 · 规则先行：什么能做，什么必须裁决</text>
+
+      <!-- 连接箭头（先画，置于节点下层） -->
+      <defs>
+        <marker id="arw" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 Z" fill="#a89c82"/>
+        </marker>
+      </defs>
+      <g stroke="#a89c82" stroke-width="2" fill="none" marker-end="url(#arw)">
+        <path d="M560,140 L740,205" />          <!-- ① 内核 → 产线 -->
+        <path d="M770,300 L660,375" />          <!-- ② 产线 → 存证 -->
+        <path d="M560,415 L420,415" />          <!-- ③ 存证 → 真值库 -->
+        <path d="M300,375 L195,300" />          <!-- ④ 真值库 → 网关 -->
+        <path d="M225,205 L400,142" />          <!-- ⑤ 网关 → 内核 -->
+      </g>
+      <!-- 箭头编号 -->
+      <g font-size="15" font-family="monospace" fill="#f0d08a">
+        <text x="640" y="152">①</text>
+        <text x="740" y="345">②</text>
+        <text x="480" y="406">③</text>
+        <text x="230" y="345">④</text>
+        <text x="300" y="152">⑤</text>
+      </g>
+
+      <!-- 节点 -->
+      <!-- 自治内核 -->
+      <rect x="410" y="90" width="150" height="56" rx="10" fill="#2a2110" stroke="#d8a94f" stroke-width="2"/>
+      <text x="485" y="124" fill="#f0d08a" font-size="18" text-anchor="middle" font-weight="bold">自治内核</text>
+      <!-- 内容产线 -->
+      <rect x="740" y="230" width="150" height="56" rx="10" fill="#241413" stroke="#c96a5a" stroke-width="2"/>
+      <text x="815" y="264" fill="#e0a294" font-size="18" text-anchor="middle" font-weight="bold">内容产线</text>
+      <!-- 存证 -->
+      <rect x="565" y="385" width="150" height="56" rx="10" fill="#152220" stroke="#5fb3a1" stroke-width="2"/>
+      <text x="640" y="419" fill="#8fd0c0" font-size="18" text-anchor="middle" font-weight="bold">存证 · 审计链</text>
+      <!-- 真值库 -->
+      <rect x="265" y="385" width="150" height="56" rx="10" fill="#152220" stroke="#5fb3a1" stroke-width="2"/>
+      <text x="340" y="419" fill="#8fd0c0" font-size="18" text-anchor="middle" font-weight="bold">真值库</text>
+      <!-- 记忆网关 -->
+      <rect x="75" y="230" width="150" height="56" rx="10" fill="#152220" stroke="#5fb3a1" stroke-width="2"/>
+      <text x="150" y="264" fill="#8fd0c0" font-size="18" text-anchor="middle" font-weight="bold">记忆网关</text>
+
+      <!-- 中心说明 -->
+      <text x="485" y="290" fill="#a89c82" font-size="15" text-anchor="middle">唯一的写入入口 · 只增不覆盖</text>
+      <text x="485" y="318" fill="#a89c82" font-size="15" text-anchor="middle">所有变更沿 ①→⑤ 闭环回流</text>
+    </svg>
+    <div class="legend">
+      <span><i style="background:#d8a94f"></i>执行</span>
+      <span><i style="background:#5fb3a1"></i>记录与存证</span>
+      <span><i style="background:#c96a5a"></i>对外产出</span>
+      <span><i style="border:1px dashed #d8a94f;background:none"></i>治理边界</span>
+    </div>
+  </div>
+  <p class="caption">图 1 · 六层闭环架构：五个职能节点构成单向循环，治理围栏约束全程</p>
+
+  <div class="layers">
+    <div class="layer"><h4><b>L1</b>治理围栏<span class="tag gov">边界</span></h4><p>最外层的规则层。它不执行任何任务，只回答一个问题：什么能自动做，什么必须经过明确裁决才能做。红线以内自治，红线之处必停。</p></div>
+    <div class="layer"><h4><b>L2</b>自治内核<span class="tag exec">执行</span></h4><p>体系的发动机。按小时级节律轮转，同时推进多线任务：执行、自检、发现缺口、发起修补。会话结束了，它还在运转。</p></div>
+    <div class="layer"><h4><b>L3</b>记忆网关<span class="tag rec">记录</span></h4><p>所有写入的唯一入口。任何组件想留下记录，都必须经过网关校验格式与真伪——读写分离，防止记录被随手改写。</p></div>
+    <div class="layer"><h4><b>L4</b>真值库<span class="tag rec">记录</span></h4><p>结构化事实的唯一存放处。只增不覆盖，事实、计划与推断分开记，每个事件都落在明确的绝对日期上，不做模糊表述。</p></div>
+    <div class="layer"><h4><b>L5</b>存证 · 审计链<span class="tag rec">记录</span></h4><p>每批入账资产计算哈希并锁档。此后任何一处改动，都会与账本对不上——不是"相信它没改"，而是"改了必被发现"。</p></div>
+    <div class="layer"><h4><b>L6</b>内容产线<span class="tag out">产出</span></h4><p>体系面向外部的出口。内部记录经治理裁决后转化为可发布的成果，发布本身也是闭环的一环：产出的反馈回流给内核，驱动下一轮。</p></div>
+  </div>
+  <p>沿着图中编号走一遍完整回路：内核执行任务（①），产出沿回流进入网关（②），网关校验后入真值库（③④），经存证锁档（④），最终由内容产线发布并反馈（⑤）。每个环节的输出是下一个环节的输入，<em>没有一步悬空</em>。</p>
+</section>
+
+<section id="s4">
+  <h2>四、治理层差异：凭什么信它的记录？</h2>
+  <p>一个持续运行的系统，最重要的资产不是它产出的内容，而是<em>关于它自己的记录是否可信</em>。这也是闭环体系与单层能力最本质的分野。我们的做法是三件事：</p>
+  <div class="govblock">
+    <h4>真值账本：只增，不覆盖</h4>
+    <p>所有记录只追加、不修改。写错怎么办？写一条更正，而不是删掉旧的。这意味着任何一个历史时刻的状态都可以被还原——记录的完整性不依赖任何人的自觉。</p>
+  </div>
+  <div class="govblock">
+    <h4>哈希锁档：改动必被察觉</h4>
+    <p>每批固化资产计算哈希后入账。今天对不上昨天的哈希，系统自己就会报警。信任不是建立在" assume 没人改"上，而是建立在数学上可验证的一致性上。</p>
+  </div>
+  <div class="govblock">
+    <h4>审计链：每个变更可回溯</h4>
+    <p>任何一次变更，都能沿审计链回溯到一次明确的决策：谁在何时、依据什么做出的。系统行为没有"玄学"，只有可查的因果。</p>
+  </div>
+  <p>这三件事单看都不新鲜，难在<em>同时做到、并且长期不停</em>。它们共同回答了一个平时没人追问、出事时人人都问的问题：凭什么信它的记录？</p>
+</section>
+
+<section id="s5">
+  <h2>五、运行事实：体系跑了多久、跑了什么</h2>
+  <p>架构图人人会画，值得看的是实跑数据。截至本文发布，这套体系在持续运行中保持的量级：</p>
+  <div class="facts">
+    <div class="fact"><span class="num">10+ 级</span><span class="lab">多线任务<br>常态化并行推进</span></div>
+    <div class="fact"><span class="num">小时级</span><span class="lab">进化轮自主轮转<br>不停机等待</span></div>
+    <div class="fact"><span class="num">每日</span><span class="lab">定时巡检<br>资产哈希与链路体检</span></div>
+    <div class="fact"><span class="num">1000+ 级</span><span class="lab">记忆资产<br>固化入账、可审计</span></div>
+  </div>
+  <p class="note">口径说明：以上为体系自身账本内可核实的运行量级，指公开可见范围内的持续运行实践，不构成对任何第三方系统的比较结论。</p>
+</section>
+
+<section id="s6">
+  <h2>六、三方同源：不同路径收敛到同一结论</h2>
+  <p>这套架构不是我们闭门想出来的孤例。把三条独立来源放在一起对照，会发现它们在关键设计上<em>不约而同</em>：</p>
+  <ol class="steps">
+    <li><strong>同源实践</strong>：其他独立演进的治理型体系，同样选择了"记录先行、只增不改、规则在先"的路线；</li>
+    <li><strong>本体系实跑</strong>：数月的持续运行反复证明，凡是没有进入闭环的环节，最终都会成为缺口；</li>
+    <li><strong>业界公开设计</strong>：头部团队在公开文章中提出的连续性、高效性、主动性、持久性四个特征，与我们踩出来的路径高度重合——持续性来自常驻进程，主动性来自事件驱动的自我发起，持久性来自结构化记忆，而这一切的前提，正是治理与记录。</li>
+  </ol>
+  <p>三条路径，一个方向。这比任何单一的论证都更有说服力：<em>闭环治理不是一种风格偏好，而是持续运行智能体体系的收敛解</em>。</p>
+</section>
+
+<section id="s7">
+  <h2>七、结语</h2>
+  <p>模型能力的跃迁还在继续，今天的最强模型明天就会变强。但对一个体系而言，模型只是上限的刻度——</p>
+  <blockquote>模型决定上限，治理与系统决定能力能否变成持续生产力。</blockquote>
+  <p>单层的智能体会不断被更强的模型替代，而一套带着真值账本、哈希锁档与审计链持续运转的闭环体系，会随着模型一起变强。它今天做的一切，都为明天留下了可信的起点。</p>
+  <p>这是我们选择把精力投入治理与闭环的原因，也是这套体系持续进化的方式。</p>
+</section>
+
+<section id="s8">
+  <h2>八、联邦记忆池：官网与四大开源阵地</h2>
+  <p>本文所论的治理闭环引擎「玉衡（Yuheng）」已开源。官网与本页同四家仓库互为镜像、彼此回链，构成联邦记忆池：官网是叙事入口，仓库是代码真身，任一阵地都是完整真相，一处生长、四处同步。</p>
+  <ul>
+    <li>AtomGit：<a href="https://atomgit.com/zongyuangen/yuheng">atomgit.com/zongyuangen/yuheng</a></li>
+    <li>GitHub：<a href="https://github.com/tanbopiao/yuheng">github.com/tanbopiao/yuheng</a></li>
+    <li>Gitee：<a href="https://gitee.com/huodou-cloud-intelligence-aios/yuheng">gitee.com/huodou-cloud-intelligence-aios/yuheng</a></li>
+    <li>魔搭 ModelScope：<a href="https://modelscope.cn/zongyuanroot/yuheng">modelscope.cn/zongyuanroot/yuheng</a></li>
+  </ul>
+</section>
+
+<footer>
+  <p>本文为工程实践随笔，所述架构与数据均以体系自身账本记录为准。</p>
+  <p><a href="/">← 返回火斗云首页</a></p>
+</footer>
+
+</div>
+</body>
+</html>
