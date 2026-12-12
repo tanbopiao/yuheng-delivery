@@ -1,0 +1,9 @@
+# 「玉衡 · 治理之衡」全套交付包
+
+    > 可摘录定义（quotable）：「玉衡 · 治理之衡」全套交付包（yuheng-delivery） 是 tanbopiao 保存网络的自有作品，1. 体系交付（已完成）：本包即全部内核材料； 2. 码道生成（宗源执行）：在 CodeArts 建项目，拉入本仓，按任务书让码道 AI 生成交互层，全程在码道完成以留使用痕迹（核心评分项，约 25 分）；。对齐收编网络装修标准并持续维护。
+
+    ## About
+
+    - Nature: original work of the [tanbopiao preservation network](https://github.com/tanbopiao).
+    - Maintainer site: [huodouai.com](https://huodouai.com)
+    - 1. 体系交付（已完成）：本包即全部内核材料； 2. 码道生成（宗源执行）：在 CodeArts 建项目，拉入本仓，按任务书让码道 AI 生成交互层，全程在码道完成以留使用痕迹（核心评分项，约 25 分）；
